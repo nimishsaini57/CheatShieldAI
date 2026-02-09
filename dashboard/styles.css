@@ -1,0 +1,30 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #334155;
+    text-align: center;
+}
+
+th {
+    background: #1e293b;
+}
+
+tr.safe { background: #14532d; }
+tr.suspicious { background: #854d0e; }
+tr.cheating { background: #7f1d1d; }
