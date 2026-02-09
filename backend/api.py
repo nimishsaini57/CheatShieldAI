@@ -107,8 +107,16 @@ def exam_status():
 
 @app.get("/")
 def home():
-    return FileResponse(os.path.join(WEB_DIR, "candidate.html"))
+    return {
+        "message": "CheatShield API is running",
+        "status": "OK"
+    }
+
 
 @app.get("/admin")
 def admin():
-    return FileResponse(os.path.join(WEB_DIR, "admin.html"))
+    return {
+        "message": "Admin dashboard endpoint",
+        "status": "OK"
+    }
+
