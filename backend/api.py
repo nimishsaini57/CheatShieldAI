@@ -3,14 +3,6 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # hackathon safe
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
 import sqlite3
 import os
 
@@ -20,10 +12,18 @@ from analytics.benford import benford_score
 # ------------------- APP INIT -------------------
 app = FastAPI(title="CheatShield API")
 
+# ------------------- CORS (AFTER app INIT) -------------------
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # hackathon safe
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # ------------------- PATH SETUP -------------------
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB_DIR = os.path.join(BASE_DIR, "web")
-DB_PATH = os.path.join(BASE_DIR, "exam.db")
+DB_PATH = os.path.join(BASE_DIR, "data", "exam.db")
 
 # ------------------- DATABASE INIT -------------------
 init_db()
@@ -54,9 +54,6 @@ def log_event(data: dict):
 
 @app.post("/benford")
 def benford_analysis(data: dict):
-    """
-    Benford's Law analysis for numeric answers
-    """
     numbers = data.get("answers", [])
     score = benford_score(numbers)
     return {"benford_score": score}
@@ -65,9 +62,6 @@ def benford_analysis(data: dict):
 
 @app.get("/sessions")
 def get_sessions():
-    """
-    Fetch recent exam sessions for admin dashboard
-    """
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
 
@@ -95,41 +89,26 @@ def get_sessions():
 
 @app.post("/start_exam")
 def start_exam():
-    """
-    Start the exam (web-controlled)
-    """
     global exam_running
     exam_running = True
     return {"status": "exam started"}
 
 @app.post("/stop_exam")
 def stop_exam():
-    """
-    Stop the exam (web-controlled)
-    """
     global exam_running
     exam_running = False
     return {"status": "exam stopped"}
 
 @app.get("/exam_status")
 def exam_status():
-    """
-    Check if exam is running
-    """
     return {"running": exam_running}
 
 # ------------------- WEB PAGES -------------------
 
 @app.get("/")
 def home():
-    """
-    Candidate page
-    """
     return FileResponse(os.path.join(WEB_DIR, "candidate.html"))
 
 @app.get("/admin")
 def admin():
-    """
-    Admin dashboard page
-    """
     return FileResponse(os.path.join(WEB_DIR, "admin.html"))
