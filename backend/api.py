@@ -38,15 +38,16 @@ app.mount("/web", StaticFiles(directory=WEB_DIR), name="web")
 
 @app.post("/log")
 def log_event(data: dict):
-    """
-    Log cheating event from AI engine
-    """
-    insert_event(
-        faces = int(data.get("faces", 0))
-risk = int(data.get("risk_score", 0))
-status = data.get("status", "UNKNOWN")
+    faces = int(data.get("faces", 0))
+    risk_score = int(data.get("risk_score", 0))
+    status = data.get("status", "UNKNOWN")
 
+    insert_event(
+        faces=faces,
+        risk_score=risk_score,
+        status=status
     )
+
     return {"message": "Event logged successfully"}
 
 # ------------------- BENFORD ANALYSIS -------------------
